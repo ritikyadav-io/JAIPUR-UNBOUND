@@ -123,7 +123,7 @@ function frame(now){
     r.tick(dt);ambience(r,zone);updateHud();
     if(r.dead)finish();
   }
-  if(state==='run'||dirty||((state==='menu'||state==='preview')&&!prefs.reduce)){
+  if(state==='run'||dirty||((state==='menu'||state==='preview')&&!panel.open&&!prefs.reduce)){
     if(state==='run'||!prefs.reduce)clock+=dt;
     streetFrame(dt);dirty=false;
   }

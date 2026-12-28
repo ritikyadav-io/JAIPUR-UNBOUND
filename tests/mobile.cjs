@@ -12,7 +12,8 @@ const assert=require('node:assert/strict');
       await page.goto(pathToFileURL('dist/index.html').href);
       await page.waitForFunction(()=>document.querySelector('#zone').textContent.length>1,null,{timeout:15000});
       const tap=async action=>{
-        const control=page.locator('button[data-do="'+action+'"]:visible').first();
+        const scope=await page.locator('dialog[open]').count()?'dialog[open] ':'';
+        const control=page.locator(scope+'button[data-do="'+action+'"]:visible').first();
         await control.click({timeout:8000});
         await page.waitForTimeout(300);
         const fits=await page.evaluate(()=>[...document.querySelectorAll('dialog[open],#dock,aside,#hud')].every(el=>!el.offsetWidth||el.scrollWidth<=el.clientWidth+2));
