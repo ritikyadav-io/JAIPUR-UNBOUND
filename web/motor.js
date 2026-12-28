@@ -5,25 +5,21 @@ function swipe(x,y,edge,sensitivity=1){
   if(Math.abs(y)>1.5*Math.abs(x))return y<0?'up':'down';
   return 'cancel';
 }
-const speedAt=d=>4.6+4.4*(1-Math.exp(-d/780));
+const speedAt=d=>5.5+5.6*(1-Math.exp(-d/510));
 function obstacle(n){
-  const type=['auto','jump','slide','vault','breaker','auto','slide','jump'][(n+Math.floor(n/8)*3)%8];
+  const type=n%5===2?'bus':['auto','jump','slide','vault','breaker','auto','slide','jump'][(n+Math.floor(n/8)*3)%8];
   const lane=n===0?0:((n*13+Math.floor(n/3))%3)-1;
-  return {z:22+n*24,type,lane,trail:type==='auto'?(lane===0?1:0):lane,
+  return {z:22+n*24,type,lane,trail:type==='auto'||type==='bus'?(lane===0?1:0):lane,
     gift:n%3===0?['magnet','gold','shield'][n/3%3]:null};
 }
 class Run {
   constructor(){
-    Object.assign(this,{x:0,y:0,v:0,lane:0,d:0,speed:4.6,slide:0,stun:0,sprint:0,cool:0,
+    Object.assign(this,{x:0,y:0,v:0,lane:0,d:0,speed:5.5,slide:0,stun:0,
       magnet:0,gold:0,shield:0,score:0,coins:0,jumps:0,clean:0,index:0,dead:false,
       vault:false,buffer:0,move:0,events:[],taken:0,gift:false});
   }
   press(k){
     if(this.dead||!k||k==='cancel')return;
-    if(k==='boost'){
-      if(!this.cool&&!this.stun){this.sprint=3;this.cool=12}
-      return;
-    }
     this.key=k;this.buffer=.18;
   }
   tick(dt){
@@ -32,7 +28,7 @@ class Run {
     }
   }
   step(h){
-    for(const k of ['slide','stun','sprint','cool','gold','magnet'])this[k]=Math.max(0,this[k]-h);
+    for(const k of ['slide','stun','gold','magnet'])this[k]=Math.max(0,this[k]-h);
     const a=this.next??=obstacle(this.index);
     let dz=a.z-this.d;
     if(this.buffer>0&&!this.stun){
@@ -60,7 +56,7 @@ class Run {
       this.y+=this.v*h-11*h*h;this.v-=22*h;
       if(this.y<=0){this.y=this.v=0;this.vault=false}
     }
-    const target=this.stun?2:speedAt(this.d)+(this.sprint?1.1:0);
+    const target=this.stun?2:speedAt(this.d);
     this.speed+=Math.max(-8*h,Math.min(5*h,target-this.speed));this.d+=h*this.speed;
     dz=a.z-this.d;
     const aligned=Math.abs(this.x-a.trail*2)<.78;
@@ -73,15 +69,15 @@ class Run {
       }
     }
     this.score=Math.floor(this.d*10)+this.coins*20+this.clean*50;
-    const auto=a.type==='auto',gap=Math.abs(this.x-a.lane*2);
-    const hit=auto?gap<1.06:a.type==='slide'?!this.slide:this.y<({vault:.72,jump:.54,breaker:.18})[a.type];
-    if(!this.hit&&Math.abs(dz)<(auto?1.15:.45)&&hit){
+    const bus=a.type==='bus',auto=a.type==='auto'||bus,gap=Math.abs(this.x-a.lane*2);
+    const hit=auto?gap<(bus?1.27:1.06):a.type==='slide'?!this.slide:this.y<({vault:.72,jump:.54,breaker:.18})[a.type];
+    if(!this.hit&&(bus?dz<.29&&dz>-4.08:Math.abs(dz)<(auto?1.15:.45))&&hit){
       this.hit=true;
       if(this.shield){this.shield=0;this.events.push('save')}
       else if(a.type==='breaker'){this.stun=.6;this.events.push('stumble')}
       else {this.dead=true;this.events.push('crash');return}
     }
-    if(dz<-(auto?1.4:.46)){
+    if(dz<-(bus?4.2:auto?1.4:.46)){
       if(!this.hit){this.clean++;if(auto&&gap<1.86)this.events.push('near')}
       this.next=obstacle(++this.index);this.taken=0;this.hit=this.gift=false;
     }

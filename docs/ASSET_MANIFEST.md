@@ -28,3 +28,7 @@ Request empty public viewpoints. Remove location metadata, faces, plates and hou
 ## Vercel web edition
 
 The web edition uses code-generated geometry, clothing patterns and synthesized effects. Visual cues from the previous photo review include utility wires, balconies, striped market shade, arched windows, lakeside pavilions and camel silhouettes. No photo pixels, map tiles, real voices or recordings are included. Render with Three.js 0.160.0 under MIT. The build copies its license into dist.
+
+## Curved streets and oncoming buses
+
+See [web/credits.html](../web/credits.html) for the five photographers, licence and Commons source links. The originals were matched by SHA-256 to the supplied register and the five licence and photographer strings checked against the corresponding Commons pages. Image 4 supplies market masonry, 11 supplies bangles and 25 supplies palace lattice windows via UV selection. Images 15 and 19 provide lake and gate reference views in the gallery. The photograph licences apply to their rendered excerpts. The character data is a skinned derivative of the separate draft Blender asset. Do not infer that the entire game or personal model is licensed under the photograph terms.

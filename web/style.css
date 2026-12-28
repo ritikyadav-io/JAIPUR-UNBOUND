@@ -48,3 +48,7 @@ aside{background:#211934ed;padding:10px;border-radius:18px}
 .reduce #splash{display:none}
 @media(max-height:650px){#dock{gap:3px}header small{display:none}.primary{min-height:44px}nav button{font-size:.65rem}}
 @media(orientation:landscape) and (max-height:550px){header{width:32%}#dock{width:37%;left:80%}nav{flex-wrap:wrap}}
+#warning{position:fixed;bottom:calc(var(--bottom) + 6px);left:50%;transform:translateX(-50%);background:var(--night);color:var(--gold);border:2px solid var(--gold);padding:9px 15px;white-space:nowrap;border-radius:18px;pointer-events:none}
+dialog a{color:var(--gold);display:block;padding:10px}
+
+#pause{font-family:system-ui}#hud button{font-size:0}#hud button::before{content:"";display:block;margin:auto;width:6px;height:16px;border-inline:4px solid var(--sand)}

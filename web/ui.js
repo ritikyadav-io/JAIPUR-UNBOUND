@@ -42,7 +42,7 @@ function range(k,title,min,max){
 function showMap(){
   const cards=zones.map((name,i)=>'<button data-do="route'+i+'" '+(i>profile.unlocked?'disabled':'')+'>'+(i===profile.base?'◆ ':'')+name+
     (i>profile.unlocked?'<small>Run '+(i-profile.unlocked)*200+' m from '+zones[profile.unlocked]+'</small>':'')+'</button>');
-  modal('Choose your start','<div class="map">'+cards.join('')+'</div>');
+  modal('Choose your start','<div class="map">'+cards.join('')+'</div><a href="credits.html" target="_blank" rel="noopener">Jaipur photo gallery ↗</a>');
 }
 function preview(outfits){
   state='preview';dirty=true;$('menu').hidden=true;$('preview').hidden=false;
@@ -50,6 +50,7 @@ function preview(outfits){
     '<small>PRIME DARIYA</small><div>'+button('left','↶')+' '+button('outfits','Outfits')+' '+button('right','↷')+'</div>'+button('home','Back');
 }
 function leave(){
+  $('warning').hidden=true;
   panel.close();pointer=null;$('notice').hidden=$('preview').hidden=true;dirty=true;
   if(bed)bed.gain.value=0;
 }
@@ -59,7 +60,7 @@ function home(){
 }
 function start(){
   leave();r=new Run();state='run';last=performance.now();zone=profile.base;
-  $('menu').hidden=true;$('hud').hidden=false;flash(zones[zone]+'  •  Swipe to dodge',2200);
+  $('menu').hidden=true;$('hud').hidden=false;flash(zones[zone],1500);$('score').textContent='0　◉ 0　1×';
 }
 function pause(){
   if(state!=='run')return;
@@ -75,7 +76,7 @@ function finish(){
   if(complete)cue('award');
   const record=r.score>profile.best;profile.best=Math.max(profile.best,r.score);save();
   modal(record?'New best!':'Game over','<p>'+zones[zone]+' · '+Math.floor(r.d)+' m</p>'+(complete?'<small>✦ MISSION COMPLETE ✦</small>':'')+'<p>'+
-    ({auto:'Change lanes before the auto.',slide:'Slide at the white line.',jump:'Jump at the white line.',vault:'Swipe up to vault.'}[r.next.type]||'Try another line.')+'</p>'+
+    ({bus:'Move out of the marked bus lane.',auto:'Change lanes before the auto.',slide:'Slide at the white line.',jump:'Jump at the white line.',vault:'Swipe up to vault.'}[r.next.type]||'Try another line.')+'</p>'+
     button('results','View results',true)+button('start','Retry')+button('home','Home'),null);
 }
 function updateHud(){
@@ -89,10 +90,13 @@ function updateHud(){
   r.events.length=0;
   if(r.clean&&r.clean%25===0&&r.badge!==r.clean){r.badge=r.clean;flash('✦ '+r.clean+' clean passes');cue('award')}
   const a=r.next;
-  if(a.z-r.d<r.speed*1.9&&a.type!=='auto'&&!a.warned){
+  const warning=$('warning');warning.hidden=a.type!=='bus'||a.z-r.d>21||a.z<r.d||r.dead;
+  if(!warning.hidden)warning.textContent='⚠ BUS · '+['LEFT','CENTRE','RIGHT'][a.lane+1]+' · '+Math.max(0,Math.ceil((a.z-r.d)*1.55))+' m';
+  if(a.type==='bus'&&a.z-r.d<r.speed*2.7&&!a.warned){a.warned=true;cue('near');tone(202,159,.52,.12,'street',a.lane*2,2,'square')}
+  if(a.z-r.d<r.speed*1.9&&a.type!=='auto'&&a.type!=='bus'&&!a.warned){
     a.warned=true;flash(a.type==='slide'?'↓ Slide at the stripe':a.type==='vault'?'↑ Vault at the stripe':'↑ Jump at the stripe',1200);
   }
-  let buffs=[r.shield?'Shield':'',r.magnet?'Magnet '+Math.ceil(r.magnet)+'s':'',r.sprint?'Sprint':''].filter(Boolean);
+  let buffs=[r.shield?'Shield':'',r.magnet?'Magnet '+Math.ceil(r.magnet)+'s':''].filter(Boolean);
   const html=r.score+'　<small>◉ '+r.coins+'　'+(r.gold?'2× '+Math.ceil(r.gold)+'s':'1×')+'</small>'+(buffs.length?'<br>'+buffs.join(' · '):'');
   if(html!==r.display){$('score').innerHTML=html;r.display=html}
 }
@@ -112,8 +116,8 @@ function action(k){
     case 'results':modal('Run results','<h2>'+r.score+' pts</h2><p>'+Math.floor(r.d)+' m · '+r.coins+' gold · '+r.clean+' clean</p><small>PERSONAL BEST '+profile.best+'</small>'+progress(tasks(day()))+button('start','Run again',true)+button('home','Home'),null);break;
     case 'Daily':modal('Daily missions',progress(tasks(day()))+'<p>Completed runs count until local midnight.</p>');break;
     case 'Awards':modal('Achievements',progress([['First steps',profile.runs,1,'run'],['Bazaar collector',profile.gold,150,'gold'],['Sure footed',profile.clean,100,'clean'],['City explorer',profile.unlocked+1,10,'zones']]));break;
-    case 'Guide':modal('Street guide','<p>Swipe sideways to dodge. Swipe up to jump or vault and down to slide or land early. Use the white stripe as your cue.</p><p>Double tap to sprint. Use arrows or WASD on desktop, Shift to sprint and P to pause.</p><p>M attracts coins. S absorbs a hit. 2× doubles gold. Every 200 m opens the next start.</p>');break;
-    case 'Settings':modal('Settings',select('time','Light',Object.keys(skies))+select('weather','Weather',['Clear','Light rain','Heavy rain','Fog','Dust'])+toggle('low','Battery saver')+toggle('sound','Sound')+button('access','Accessibility'),state==='paused'?'paused':'home');break;
+    case 'Guide':modal('Street guide','<p>Swipe sideways to dodge. Swipe up to jump or vault and down to slide or land early. Use the white stripe as your cue.</p><p>Speed increases automatically. Follow the gold trail. Dodge the bus in the marked lane. Use arrows or WASD on desktop, P to pause.</p><p>M attracts coins. S absorbs a hit. 2× doubles gold. Every 200 m opens the next start.</p>');break;
+    case 'Settings':modal('Settings',select('time','Light',Object.keys(skies))+select('weather','Weather',['Clear','Light rain','Heavy rain','Fog','Dust'])+toggle('low','Battery saver')+toggle('sound','Sound')+button('access','Accessibility')+'<p><a href="credits.html" target="_blank" rel="noopener">Photo credits ↗</a></p>',state==='paused'?'paused':'home');break;
     case 'access':modal('Accessibility',toggle('reduce','Reduce motion')+toggle('vibrate','Vibration')+toggle('sound','Sound')+range('scale','Text size',1,1.3)+range('sensitivity','Swipe sensitivity',.65,1.65),'Settings');break;
   }
 }
@@ -129,14 +133,14 @@ panel.oninput=e=>{
   configure();save();
 };
 panel.oncancel=e=>{e.preventDefault();action(activeScreen==='Accessibility'?'Settings':state==='paused'?'resume':'home')};
-const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',Space:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ShiftLeft:'boost',ShiftRight:'boost'};
+const controls={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',Space:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 addEventListener('keydown',e=>{
   if(e.repeat||panel.open&&e.code!=='KeyP')return;
   if(e.code==='KeyP'||e.code==='Escape'){
     if(state==='run')pause();else if(state==='paused')action('resume');
   }else if(state==='run'&&controls[e.code]){e.preventDefault();r.press(controls[e.code])}
 });
-let tap=-1000;
+
 const world=$('world');
 world.onpointerdown=e=>{
   if(state!=='run'||!e.isPrimary)return;
@@ -145,13 +149,10 @@ world.onpointerdown=e=>{
 world.onpointermove=e=>{
   if(!pointer||pointer.id!==e.pointerId)return;
   let k=swipe(e.clientX-pointer.x,e.clientY-pointer.y,Math.min(innerWidth,innerHeight),prefs.sensitivity);
-  if(k){if(e.timeStamp-pointer.t<490)r.press(k);pointer=null;tap=-1000}
+  if(k){if(e.timeStamp-pointer.t<490)r.press(k);pointer=null}
 };
 world.onpointerup=e=>{
   world.onpointermove(e);
-  if(pointer&&pointer.id===e.pointerId&&e.timeStamp-pointer.t<210){
-    if(e.timeStamp-tap<300){r.press('boost');tap=-1000}else tap=e.timeStamp;
-  }
   pointer=null;
 };
 world.onpointercancel=()=>pointer=null;

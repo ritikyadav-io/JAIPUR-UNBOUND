@@ -6,9 +6,9 @@ Import **ritikyadav-io/JAIPUR-UNBOUND** in Vercel. Select **main**, leave Root D
 
 For local use run `npm install`, `npm run build` and open `dist/index.html`. The build bundles Three.js locally so the exported directory can run offline. Run `npm test` for movement checks.
 
-Swipe to dodge, jump, vault or slide. Double tap for sprint. Keyboard controls use WASD or the arrows, Shift and P. Finish runs to record daily missions. Tap the location pill for the route map. Change weather in Settings and shirt colours under Runner.
+Swipe to dodge, jump, vault or slide. Speed increases automatically. Keyboard controls use WASD or the arrows and P. Read the incoming bus lane and distance at the bottom of the screen. Follow the gold lane to avoid it. Finish runs to record daily missions. Tap the location pill for the route map. Change weather in Settings and shirt colours under Runner.
 
-This standalone web edition uses a procedural stylized character study. Private reference images, the Blender source, the native Unity workspace and music are excluded. See [current limitations](docs/KNOWN_ISSUES.md).
+The web edition includes the skinned Prime Dariya study and five licensed photographs. See the [credits](web/credits.html) for attribution. Private portraits, Blender source, the native Unity workspace and music are excluded. See [current limitations](docs/KNOWN_ISSUES.md).
 
 ## Native project design
 

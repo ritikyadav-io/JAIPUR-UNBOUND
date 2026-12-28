@@ -1,87 +1,86 @@
-'use strict';
-// Local +Z faces the viewer. Joint pivots sit at the shoulder, elbow, hip and knee.
+"use strict";
+// Packed Blender rest positions in 0.1 mm units, smooth normals, two weighted joints and UVs.
 function makeDariya(){
-  const root=group(scene),hips=group(root),body=group(hips),face=group(body,0,.72,0);
-  const skin=0x975639,hair=0x211919,denim=0x242532,sole=0xeedfc8;
-  const cloth=document.createElement('canvas');cloth.width=cloth.height=512;
-  const ctx=cloth.getContext('2d');
-  const shirt=new T.MeshStandardMaterial({map:new T.CanvasTexture(cloth),roughness:.94});
-  shirt.map.colorSpace=T.SRGBColorSpace;
-  function outfit(id){
-    const palette=[['#1e403a','#ba714a'],['#24204c','#da983d'],['#85372e','#dbaf66']][id];
-    ctx.fillStyle='#fff7e7';ctx.fillRect(0,0,512,512);
-    for(let a=0;a<2;a++){
-      ctx.save();if(a){ctx.translate(512,0);ctx.rotate(Math.PI/2);ctx.globalAlpha=.58}
-      for(let i=0;i<512;i+=128){
-        for(const [offset,width,color] of [[0,55,palette[0]],[56,10,palette[1]],[71,3,palette[0]],[78,2,palette[0]],[112,7,palette[0]],[15,2,'#e6e1d1']]){
-          ctx.fillStyle=color;ctx.fillRect(i+offset,0,width,512);
-        }
-      }
-      ctx.restore();
-    }
-    shirt.map.needsUpdate=true;
+ const root=group(scene);
+ const unpack=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
+ const raw=new DataView(unpack(primeData.vertices).buffer),index=new Uint16Array(unpack(primeData.indices).buffer);
+ const geo=new T.BufferGeometry(),pos=[],norm=[],rgb=[],uv=[],weights=[],ids=[];
+ for(let off=0;off<raw.byteLength;off+=24){
+  for(let j=0;j<3;j++){
+   pos.push(raw.getInt16(off+2*j,true)/10000);
+   norm.push(raw.getInt8(off+6+j)/127);
+   rgb.push(raw.getUint8(off+9+j)/255)
   }
-  outfit(0);
-  function tailored(parent,rows,depth,color){
-    const geo=new T.LatheGeometry(rows.map(([y,r])=>new T.Vector2(r,y)),24);
-    const m=new T.Mesh(geo,material(color));m.scale.z=depth;parent.add(m);return m;
+  const a=raw.getUint8(off+14)/255;
+  ids.push(raw.getUint8(off+12),raw.getUint8(off+13),0,0);weights.push(a,1-a,0,0);
+  uv.push(raw.getInt16(off+15,true)/2048,raw.getInt16(off+17,true)/2048)
+ }
+ geo.setIndex(new T.BufferAttribute(index,1));
+ for(let [name,arr,n] of [['position',pos,3],['normal',norm,3],['color',rgb,3],['skinWeight',weights,4],['uv',uv,2]])
+  geo.setAttribute(name,new T.Float32BufferAttribute(arr,n));
+ geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(ids,4));
+ geo.addGroup(0,primeData.split,0);geo.addGroup(primeData.split,index.length-primeData.split,1);
+ const cloth=document.createElement('canvas');cloth.width=cloth.height=512;
+ const ctx=cloth.getContext('2d');
+ function band(i){
+  if([16,23,33,187,194,295,414,422,431].some(a=>Math.abs(a-i)<=2))return i<210?'#182221':'#eee9d9';
+  return i<205?'#f2f3ed':i<222?'#b3bbb9':i<263?'#a45934':i<413?'#294941':'#172725'
+ }
+ for(let j=0;j<512;j++){ctx.fillStyle=band(j);ctx.fillRect(j,0,1,512)}
+ ctx.globalAlpha=.51;
+ for(let j=0;j<512;j++){ctx.fillStyle=band(j);ctx.fillRect(0,j,512,1)}
+ const map=new T.CanvasTexture(cloth);map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=4;
+ const mesh=new T.SkinnedMesh(geo,[new T.MeshStandardMaterial({vertexColors:true,roughness:.66}),new T.MeshStandardMaterial({map,roughness:.82,side:T.DoubleSide})]);
+ mesh.name='Prime Dariya';mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;
+ const bones={},ordered=[],heads={};
+ for(let [name,parent,x,y,z] of primeData.bones){
+  let b=new T.Bone();b.name=name;heads[name]=new T.Vector3(x,y,z);b.position.copy(heads[name]);
+  if(parent)b.position.sub(heads[parent]);
+  (bones[parent]||mesh).add(b);bones[name]=b;ordered.push(b)
+ }
+ mesh.updateMatrixWorld(true);mesh.bind(new T.Skeleton(ordered));root.add(mesh);
+ let b=bones,legs=['Left','Right'].map((side,i)=>({s:i?-1:1,thigh:b[side+'UpperLeg'],calf:b[side+'LowerLeg'],foot:b[side+'Foot'],arm:b[side+'UpperArm'],fore:b[side+'LowerArm']}));
+ let down=0,flight=0,lean=0,turn=0;
+ return {root,outfit(id){
+   mesh.material[1].color.setHex([0xffffff,0xa7a8ff,0xff9e75][id]);
+ },pose(r,menu,clock,angle,dt){
+  if(menu)down=flight=lean=turn=0;
+  const f=1-Math.exp(-24*dt),t=r.d*1.81;
+  const sliding=r.slide>0||r.dead;
+  down+=((sliding?1:0)-down)*f;
+  flight+=((r.y?1:0)-flight)*f;
+  const stride=menu?0:(1-down)*(1-flight);
+  const rocking=Math.sin(clock*2.1);
+  b.Hips.position.y=.91-.705*down+stride*(.028*Math.cos(t*2)-.023)+(menu?.004*rocking:0);
+  lean+=((menu?.008*rocking:r.dead?1.34:sliding?-1.16:r.stun?.71:r.vault?.86:.16)-lean)*f;
+  b.Spine.rotation.x=lean;
+  b.Chest.rotation.y=.12*stride*Math.cos(t);
+  b.Head.rotation.x=-lean*.46;b.Head.rotation.y=menu?.2*Math.sin(clock*.82):-.065*stride*Math.cos(t);
+  for(let {s,thigh,calf,foot,arm,fore} of legs){
+   let swing=s*Math.cos(t),fold=Math.max(0,s*Math.sin(t));
+   const k=.24+1.18*fold,hip=-.28-.7*swing;
+   thigh.rotation.x=hip*stride+flight*(-.78+s*.43)+down*(r.dead?.94:-1.55);
+   calf.rotation.x=k*stride+flight*1.05+.13*down;
+   foot.rotation.x=(-hip-k+.44*fold)*stride+.18*flight;
+   arm.rotation.order='ZYX';
+   arm.rotation.z=-s*(menu?1.32+.02*rocking:1.43-.37*flight-.16*down);
+   arm.rotation.y=s*(menu?.025:stride*(.48+.78*swing)+flight*(s*.64)-down*.35);
+   fore.rotation.y=-s*(menu?.15:1.28*stride+flight*.72+down*.36);
   }
-  tailored(body,[[-.1,0],[-.1,.239],[.1,.219],[.33,.244],[.47,.274],[.53,.21],[.56,.11]],.65,shirt);
-  ball(body,skin,0,.554,0,.188,.21,.18);
-  box(body,shirt,-.122,.296,.151,.119,.13,.015).rotation.z=.12;
-  for(let i=0;i<5;i++)ball(body,0x40393a,0,.41-.109*i,.155,.019,.019,.02);
-
-  for(let s of [-1,1])box(body,shirt,s*.088,.5,.13,.082,.147,.038).rotation.z=-s*.52;
-  // Cropped sides, swept quiff, full brows, tapered cheek beard and moustache.
-  ball(face,hair,0,.057,-.025,.377,.427,.36);
-  ball(face,skin,0,.016,.009,.371,.438,.366);
-  ball(face,skin,0,-.069,.032,.338,.301,.32);
-  ball(face,hair,0,-.143,.038,.321,.19,.293);
-  ball(face,skin,0,-.085,.074,.294,.189,.253);
-  for(let s of [-1,1]){
-    ball(face,skin,s*.18,-.013,.005,.057,.107,.067);
-    ball(face,0x6b3526,s*.191,-.014,.031,.023,.064,.02);
-    ball(face,hair,s*.147,-.101,.093,.042,.154,.089).rotation.z=-s*.27;
-    ball(face,0xf3dfc8,s*.071,.029,.181,.074,.028,.024);
-    ball(face,0x2c1814,s*.069,.03,.193,.031,.03,.012);
-    ball(face,0xffffff,s*.069-.004,.036,.2,.007,.007,.006);
-    ball(face,hair,s*.071,.071,.177,.108,.026,.029).rotation.z=s*.07;
-    ball(face,hair,s*.038,-.093,.199,.091,.026,.022).rotation.z=-s*.23;
+  if(!menu&&!r.y&&!sliding){
+   // Bring the lowest sole into contact on the supporting half of each cycle.
+   let min=Infinity;
+   for(let {thigh,calf,foot} of legs){
+    let a=thigh.rotation.x,b=a+calf.rotation.x,c=b+foot.rotation.x;
+    let sole=.02-.42*Math.cos(a)-.42*Math.cos(b)-.09*Math.cos(c)-Math.max(.21*Math.sin(c),-.07*Math.sin(c));
+    min=Math.min(min,sole)
+   }
+   b.Hips.position.y+=stride*(-min-b.Hips.position.y+Math.sin(t)**2*.072)
   }
-  ball(face,skin,0,-.009,.186,.056,.115,.06);
-  ball(face,skin,0,-.047,.204,.078,.049,.052);
-  ball(face,0x753935,0,-.119,.191,.112,.024,.019);
-  ball(face,0x41201e,0,-.116,.2,.098,.006,.008);
-  for(let j=0;j<6;j++)ball(face,j%2?hair:0x2e2020,-.033+j*.013,.204+j*.005,.114-j*.039,.348,.136,.131).rotation.z=.23;
-  const limbs=[];
-  for(let s of [-1,1]){
-    const leg=group(hips,s*.111,0,0),knee=group(leg,0,-.396,0),arm=group(body,s*.257,.436,0),elbow=group(arm,0,-.303,0);
-    ball(leg,denim,0,-.176,0,.214,.547,.244);
-    ball(knee,denim,0,-.154,0,.167,.47,.193);
-    ball(knee,0x1e2026,0,-.363,.048,.174,.16,.322);
-    ball(knee,sole,0,-.416,.052,.182,.064,.343);
-    for(let j=0;j<3;j++)box(knee,0x53525a,0,-.294-j*.012,.11+j*.024,.094,.009,.017);
-    arm.rotation.z=s*.12;
-    ball(arm,shirt,0,-.127,0,.169,.441,.192);
-    ball(elbow,skin,0,-.146,0,.125,.342,.135);
-    ball(elbow,shirt,0,-.009,0,.173,.146,.182);
-    ball(elbow,skin,0,-.316,0,.099,.163,.12);
-    if(s<0)ball(elbow,0xd7dad5,0,-.243,0,.129,.027,.137);
-    limbs.push({leg,knee,arm,elbow,s});
-  }
-  return {root,outfit,pose(r,idle,t,angle){
-    root.position.set(r.x,r.y,0);root.rotation.y=idle?angle:Math.PI+(r.x-2*r.lane)*.1;
-    const stride=idle||r.y||r.slide?0:1;
-    const phase=r.d*1.83;
-    hips.position.y=r.slide?.43:.844+(idle?.005*Math.sin(2*t):.035*Math.cos(phase*2)*stride);
-    body.rotation.x=r.slide?-1.1:r.stun?.56:idle?0:.15;
-    face.rotation.y=idle?.09*Math.sin(1.4*t):0;
-    for(const {leg,knee,arm,elbow,s} of limbs){
-      const swing=s*Math.sin(phase)*stride;
-      leg.rotation.x=idle?-.035:r.slide?-1.46:r.y?-.75+s*.49:-.21+.66*swing;
-      knee.rotation.x=idle?.07:r.slide?.29:r.y?.91:.17+.93*Math.max(0,s*Math.cos(phase))*stride;
-      arm.rotation.x=idle?.07:.14-.8*swing;
-      elbow.rotation.x=idle?-.18:-1.19;
-    }
-  }};
+  turn+=((r.x-2*r.lane)*.11-turn)*f;
+  root.rotation.y=menu?angle:Math.PI-turn;
+  root.rotation.z=turn*.3;
+  root.position.set(r.x,r.y,0)
+ }
+ }
 }

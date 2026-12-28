@@ -11,3 +11,9 @@
 ## Vercel web edition
 
 Deploy browser code from web via a root Vercel configuration. Pin Three.js for WebGL meshes, articulated joints and instanced scenery. Store progress and control settings locally. Keep original photographs and private models outside the public repository.
+
+## Curved streets and oncoming buses
+
+Keep collision and steering in lane coordinates. Offset vertices by travel and forward distance in the shared shader so turns are automatic. Street circles are scenic islands beside the playable path. A bus covers 1.55 times the player's travel relative to the runner. Its front and rear share the lane collision period. Geometry stays within one lane at the runner. Turn off dynamic shadows in Battery saver.
+
+Only the packed animated game mesh is required at runtime. Do not distribute personal photo references, private source files or unreviewed photographs. Shop labels are fictional. The routes are designed for play and do not claim verified road layouts.

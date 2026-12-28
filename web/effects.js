@@ -1,16 +1,20 @@
 'use strict';
 const skies={
- Morning:[0xffdfbe,0xffdeb1,2,1.85],
+ Morning:[0xffebca,0xffebd0,1.74,2.25],
  Afternoon:[0x98d5f6,0xfff7e5,2.1,2.25],
  'Golden hour':[0xffb476,0xffb459,1.84,2.36],
  Night:[0x292849,0x94afff,1.03,1.27]
 };
 const lamp=new T.MeshBasicMaterial({color:0xffecab});
 const hemi=new T.HemisphereLight(0xfff5ef,0xd3af9e),sun=new T.DirectionalLight();
-sun.position.set(-9,16,5);scene.add(hemi,sun);scene.background=new T.Color();
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:.1,far:60});
+sun.shadow.normalBias=.044;sun.shadow.bias=-.00024;
+sun.target.position.set(0,0,-7);scene.add(sun.target);
+sun.position.set(-12,16,1);scene.add(hemi,sun);scene.background=new T.Color();
 scene.fog=new T.Fog(0xffdfbe,23,70);
 const asphalt=new T.MeshStandardMaterial({color:0x736972});
-box(scene,asphalt,0,-.11,-34,9,.22,98);
+const pavement=shape(new T.BoxGeometry(1,1,1,1,1,98),scene,asphalt,0,-.11,-34,46,.22,98);
 const drops=new Float32Array(560*3),cloud=new T.BufferGeometry();
 for(let i=0;i<drops.length;i+=3){
   drops[i]=Math.random()*15-7.5;drops[i+1]=Math.random()*10;drops[i+2]=5-Math.random()*40;
