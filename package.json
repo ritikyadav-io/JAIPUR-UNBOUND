@@ -1,0 +1,11 @@
+{
+  "name": "jaipur-street-run",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node web/motor.test.cjs"
+  },
+  "dependencies": {
+    "three": "0.160.0"
+  }
+}

@@ -24,3 +24,7 @@ All entries are requests. No model, recording, map extract, photograph or likene
 Use OSM only where useful for broad layout checks. Never scrape proprietary maps, imagery or street views. If OSM data is used, display **© OpenStreetMap contributors** with **https://www.openstreetmap.org/copyright** in accessible offline credits and near any map. Identify the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and review [attribution guidance](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines). For public use of a derivative database, meet share-alike and offer the database or qualifying changes under the licence. Document the distinction between a rendered work and its source database before distribution.
 
 Request empty public viewpoints. Remove location metadata, faces, plates and house numbers from working copies. Store releases privately and record only a reference ID here. Never use identifiable students or private individuals without permission. Keep the school anonymous pending confirmation and rights review. Do not infer a school address from photos.
+
+## Vercel web edition
+
+The web edition uses code-generated geometry, clothing patterns and synthesized effects. Visual cues from the previous photo review include utility wires, balconies, striped market shade, arched windows, lakeside pavilions and camel silhouettes. No photo pixels, map tiles, real voices or recordings are included. Render with Three.js 0.160.0 under MIT. The build copies its license into dist.

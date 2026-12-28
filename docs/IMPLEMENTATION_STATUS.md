@@ -9,3 +9,7 @@ Documentation checks passed for 113 local links, 15 topics in each of 23 zones, 
 No Unity build, runtime tests, visual inspection, gameplay validation or profiling has occurred. All assets are outstanding. See [known issues](KNOWN_ISSUES.md).
 
 Next action: review the [first loop](GAME_DESIGN.md), supply the full specification and explicitly approve the next phase before proceeding.
+
+## Vercel web edition
+
+This update supersedes the initial documentation-only status for web. Added web/*.js, index.html, style.css, build.cjs, package.json and vercel.json. The course starts at 4.6 m/s and gradually approaches 9 m/s before sprint. Ten fictional stretches unlock at 200 m intervals. Seven simulated frame rates cleared 2.2 km each. Death and gesture checks passed. UI state smoke checks used substitute rendering and DOM objects. Next run Chromium checks and verify touch, cutouts, night visibility, audio and thermal performance on Android. No native build was tested.
