@@ -26,6 +26,7 @@ function bend(root){
     for(let mat of Array.isArray(m.material)?m.material:[m.material])mat.onBeforeCompile=curveShader;
   });
 }
+let dirty=true;
 const photos=new Map();
 function detail(key,id,u,v,w,h){
   const map=new T.TextureLoader().load('photos/'+id+'.jpg',()=>{dirty=true});

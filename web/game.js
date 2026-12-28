@@ -65,7 +65,7 @@ cityBus(outgoing);
 const circle=trafficCircle(),gate=gateway();scene.add(circle,gate);
 const stations=[station(),station(),station(),station()];
 bend(scene);
-let r=new Run(),state='menu',clock=0,angle=0,zone=0,last=performance.now(),dirty=true;
+let r=new Run(),state='menu',clock=0,angle=0,zone=0,last=performance.now();
 const district=d=>(profile.base+Math.max(0,Math.floor(d/200)))%zones.length;
 function configure(){
   document.documentElement.style.setProperty('--scale',prefs.scale);
