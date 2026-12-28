@@ -2,7 +2,7 @@ const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const assert=require('node:assert/strict');
 (async()=>{
-  const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
   try{
     for(const [width,height] of [[320,568],[390,844],[430,932]]){
       const page=await browser.newPage({viewport:{width,height},hasTouch:true});
