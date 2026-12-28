@@ -13,3 +13,7 @@ Next action: review the [first loop](GAME_DESIGN.md), supply the full specificat
 ## Vercel web edition
 
 This update supersedes the initial documentation-only status for web. Added web/*.js, index.html, style.css, build.cjs, package.json and vercel.json. The course starts at 4.6 m/s and gradually approaches 9 m/s before sprint. Ten fictional stretches unlock at 200 m intervals. Seven simulated frame rates cleared 2.2 km each. Death and gesture checks passed. UI state smoke checks used substitute rendering and DOM objects. Next run Chromium checks and verify touch, cutouts, night visibility, audio and thermal performance on Android. No native build was tested.
+
+### Browser verification
+
+[GitHub Actions run 52318906256](https://github.com/ritikyadav-io/JAIPUR-UNBOUND/actions/runs/52318906256) passed on web revision eedd040. The build, movement checks and tests/mobile.cjs ran on Ubuntu 24.04 with Chrome and software WebGL. At 320×568, 390×844 and 430×932 the script navigated the runner, outfits, daily missions, awards, guide, map, settings, accessibility, run, pause, game over and results screens. It checked horizontal container overflow and browser errors. No screenshot review, physical device profiling, likeness approval or Vercel deployment is implied.
