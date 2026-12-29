@@ -142,9 +142,15 @@ function streetFrame(dt){
   hero.pose(r,idling,clock,state==='preview'?angle:-.2+.15*Math.sin(clock*.7),dt);
   shade.position.x=r.x;weatherTick(dt,r.d);
   if(idling){
-    camera.fov=53;
-    const distance=state==='preview'?3.55:innerHeight<650?5.1:4.25;
-    camera.position.set(0,1.25,distance);camera.lookAt(0,state==='preview'?.64:.73,0);
+    if(state==='preview'&&closeUp){
+      camera.fov=36;
+      camera.position.set(0,1.615,Math.max(.97,.5/camera.aspect));
+      camera.lookAt(0,1.56,0);
+    }else{
+      camera.fov=53;
+      const distance=state==='preview'?3.55:innerHeight<650?5.1:4.25;
+      camera.position.set(0,1.25,distance);camera.lookAt(0,state==='preview'?.64:.73,0);
+    }
   }else{
     camera.fov=59+(prefs.reduce?0:(r.speed-5.5)*.9);
     camera.position.set(r.x*.57,3.09,7.35);camera.lookAt(r.x*.57,1.09,-5);
@@ -152,7 +158,7 @@ function streetFrame(dt){
   camera.updateProjectionMatrix();renderer.render(scene,camera);
 }
 function frame(now){
-  const dt=Math.min(.1,(now-last)/1000);last=now;
+  const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=Math.max(now,last);
   if(state==='run'){
     r.tick(dt);ambience(r,zone);updateHud();
     if(r.dead)finish();

@@ -23,3 +23,7 @@ This update supersedes the initial documentation-only status for web. Added web/
 The current web version uses the 21-bone Prime Dariya draft in web/prime-data.js and web/runner.js. The web/city.js module adds curved street rendering, a traffic circle, architecture, pedestrians, buses and asphalt texture. Street groups keep animal scaling isolated. web/game.js and web/motor.js now support oncoming buses and automatic acceleration from 5.5 toward 11.1 m/s. No manual sprint input remains. Gold trails show the safe lane for autos and buses. A bus warning shows lane and closing distance. The neighbourhood starts and the existing save key are unchanged.
 
 The build and simulated runs passed at 24, 30, 45, 60, 90, 120 and 144 fps. 56 additional bus tests passed. Chromium inspection covered the menu, residential street, market, gateway, lake, bus and palace. Next check swipe latency, contrast, shadows and performance on an Android handset.
+
+## Start regression and 3D portrait
+
+Fixed the first-frame crash in web/motor.js and web/game.js. Added the Runner → Face camera and refined the portrait, hairstyle, facial hair and checked shirt in web/prime-data.js, web/runner.js and web/ui.js. The motor tests exercise zero elapsed time. tests/mobile.cjs now injects a stale timestamp and verifies distance, score, camera, heading and leg rotation. A 482 × 797 Chromium replay advanced from score 4 to 47 with a lane change. Test the revised build on the original phone and review side and back views before final approval.

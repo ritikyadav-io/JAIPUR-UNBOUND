@@ -12,7 +12,7 @@ let pointer,activeScreen,timeout;
 function flash(msg,ms=1550){
   clearTimeout(timeout);
   $('notice').hidden=false;$('notice').textContent=msg;
-  $('notice').getAnimations().forEach(a=>{a.cancel();a.play()});
+  $('notice').getAnimations?.()?.forEach(a=>{a.cancel();a.play()});
   timeout=setTimeout(()=>$('notice').hidden=true,ms);
 }
 function modal(title,body,back='home'){
@@ -44,10 +44,11 @@ function showMap(){
     (i>profile.unlocked?'<small>Run '+(i-profile.unlocked)*200+' m from '+zones[profile.unlocked]+'</small>':'')+'</button>');
   modal('Choose your start','<div class="map">'+cards.join('')+'</div><a href="credits.html" target="_blank" rel="noopener">Jaipur photo gallery ↗</a>');
 }
+let closeUp=false;
 function preview(outfits){
   state='preview';dirty=true;$('menu').hidden=true;$('preview').hidden=false;
   $('preview').innerHTML=outfits?'<small>PLAID COLLECTION</small><div>'+['Forest','Indigo','Rust'].map((n,i)=>button('wear'+i,(i===profile.outfit?'✓ ':'')+n)).join(' ')+'</div>'+button('Runner','Back'):
-    '<small>PRIME DARIYA</small><div>'+button('left','↶')+' '+button('outfits','Outfits')+' '+button('right','↷')+'</div>'+button('home','Back');
+    '<small>PRIME DARIYA</small><div>'+button('left','↶')+' '+button('zoom',closeUp?'Full body':'Face')+' '+button('outfits','Outfits')+' '+button('right','↷')+'</div>'+button('home','Back');
 }
 function leave(){
   $('warning').hidden=true;
@@ -55,7 +56,7 @@ function leave(){
   if(bed)bed.gain.value=0;
 }
 function home(){
-  leave();r=new Run();state='menu';$('menu').hidden=false;$('hud').hidden=true;
+  leave();angle=0;closeUp=false;r=new Run();state='menu';$('menu').hidden=false;$('hud').hidden=true;
   $('zone').textContent='◇　'+zones[profile.base]+'　⌄';
 }
 function start(){
@@ -108,6 +109,7 @@ function action(k){
     case 'map':showMap();break;
     case 'home':home();break;
     case 'Runner':preview(false);break;
+    case 'zoom':closeUp=!closeUp;angle=0;preview(false);break;
     case 'left':case 'right':angle+=(k==='left'?-1:1)*Math.PI/4;dirty=true;break;
     case 'outfits':preview(true);break;
     case 'pause':pause();break;

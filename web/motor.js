@@ -15,7 +15,7 @@ function obstacle(n){
 class Run {
   constructor(){
     Object.assign(this,{x:0,y:0,v:0,lane:0,d:0,speed:5.5,slide:0,stun:0,
-      magnet:0,gold:0,shield:0,score:0,coins:0,jumps:0,clean:0,index:0,dead:false,
+      magnet:0,gold:0,shield:0,score:0,coins:0,jumps:0,clean:0,index:0,next:obstacle(0),dead:false,
       vault:false,buffer:0,move:0,events:[],taken:0,gift:false});
   }
   press(k){
@@ -29,7 +29,7 @@ class Run {
   }
   step(h){
     for(const k of ['slide','stun','gold','magnet'])this[k]=Math.max(0,this[k]-h);
-    const a=this.next??=obstacle(this.index);
+    const a=this.next;
     let dz=a.z-this.d;
     if(this.buffer>0&&!this.stun){
       let key=this.key;

@@ -14,3 +14,7 @@ The public web prototype is separate from the earlier private demo. The Cloud co
 ## Curved streets and oncoming buses
 
 This supersedes the previous note about inaccessible art files. The skinned Blender draft is now rendered. It remains stylized with unverified facial likeness, dimensions and clothing fit. Turns use visual bending, without branching navigation. Shadows can drift on distant curves. In-game signs use fictional names. Only three images supply UV details and two more are in the gallery. Location coverage, exact school references, a full traffic simulation, native release and physical-device performance are still pending.
+
+## Run start and portrait study
+
+A frame timestamp earlier than the Run tap left the obstacle undefined and halted the render loop. The motor now prepares the first auto at construction, including for zero elapsed time. The face is a new stylized sculpture from a front portrait. Side and rear geometry and body height are estimates. No physical device or biometric likeness measurement was performed.

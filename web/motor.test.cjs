@@ -24,7 +24,7 @@ for(let fps of [24,30,60,120]){
     check(bus.type==='bus'&&bus.lane!==bus.trail);
     for(const avoid of [false,true]){
       const r=new Run();
-      Object.assign(r,{index:i,d:bus.z-20,lane:bus.lane,x:bus.lane*2,speed:speedAt(bus.z)});
+      Object.assign(r,{index:i,next:bus,d:bus.z-20,lane:bus.lane,x:bus.lane*2,speed:speedAt(bus.z)});
       if(avoid)r.press(bus.trail>bus.lane?'right':'left');
       while(!r.dead&&r.index===i)r.tick(1/fps);
       check(avoid?!r.dead&&r.coins>=6:r.dead);
@@ -32,3 +32,9 @@ for(let fps of [24,30,60,120]){
   }
 }
 console.log('56 bus collision, lane and collectible checks passed');
+// A queued frame can precede the tap that starts the run.
+const first=new Run();
+first.tick(0);
+check(first.next.type==='auto'&&first.next.z===22&&first.d===0);
+first.tick(1/30);
+check(first.score>0&&first.d>0);

@@ -55,7 +55,7 @@ function makeDariya(){
   lean+=((menu?.008*rocking:r.dead?1.34:sliding?-1.16:r.stun?.71:r.vault?.86:.16)-lean)*f;
   b.Spine.rotation.x=lean;
   b.Chest.rotation.y=.12*stride*Math.cos(t);
-  b.Head.rotation.x=-lean*.46;b.Head.rotation.y=menu?.2*Math.sin(clock*.82):-.065*stride*Math.cos(t);
+  b.Head.rotation.x=-lean*.46;b.Head.rotation.y=menu?(state==='preview'?0:.12*Math.sin(clock*.82)):-.065*stride*Math.cos(t);
   for(let {s,thigh,calf,foot,arm,fore} of legs){
    let swing=s*Math.cos(t),fold=Math.max(0,s*Math.sin(t));
    const k=.24+1.18*fold,hip=-.28-.7*swing;
@@ -63,7 +63,7 @@ function makeDariya(){
    calf.rotation.x=k*stride+flight*1.05+.13*down;
    foot.rotation.x=(-hip-k+.44*fold)*stride+.18*flight;
    arm.rotation.order='ZYX';
-   arm.rotation.z=-s*(menu?1.32+.02*rocking:1.43-.37*flight-.16*down);
+   arm.rotation.z=-s*(menu?1.372+.015*rocking:1.43-.37*flight-.16*down);
    arm.rotation.y=s*(menu?.025:stride*(.48+.78*swing)+flight*(s*.64)-down*.35);
    fore.rotation.y=-s*(menu?.15:1.28*stride+flight*.72+down*.36);
   }
